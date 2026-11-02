@@ -1,5 +1,5 @@
 {
-  "background_color": "#250584",
+"background_color": "#0B1B3F",
   "dir": "ltr",
   "display": "standalone",
   "name": "royalschoolsystem",
@@ -8,7 +8,7 @@
   "orientation": "any",
   "scope": "/",
   "start_url": "/",
-  "theme_color": "#aba904",
+  "theme_color": "#0B1B3F",
   "id": "/",
   "icons": [
     {
