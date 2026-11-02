@@ -4,7 +4,7 @@
   "display": "standalone",
   "name": "royalschoolsystem",
   "short_name": "royalschool",
-  "description": "نظام إدارة مدرسة رويال",
+  "description": "نظام إدارة المدرسة الملكية",
   "orientation": "any",
   "scope": "/",
   "start_url": "/",
