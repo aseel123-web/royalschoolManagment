@@ -1,0 +1,25 @@
+{
+  "routes": [
+    { "path": "/", "title": "اختيار فترة المدرسة" },
+    { "path": "/period/morning", "title": "لوحة الفترة الصباحية" },
+    { "path": "/period/evening", "title": "لوحة الفترة المسائية" },
+    { "path": "/auth/complete", "title": "إعداد كلمة المرور" },
+    { "path": "/login", "title": "تسجيل الدخول" },
+    { "path": "/students", "title": "الطلاب" },
+    { "path": "/staff", "title": "المعلمون والموظفون" },
+    { "path": "/teachers", "title": "إدارة المعلمين" },
+    { "path": "/classes", "title": "الصفوف والشعب" },
+    { "path": "/admissions", "title": "القبول" },
+    { "path": "/attendance", "title": "الحضور والغياب" },
+    { "path": "/behavior", "title": "السلوك والإرشاد" },
+    { "path": "/academics", "title": "التعليم والدرجات والجداول" },
+    { "path": "/finance", "title": "الإدارة المالية للطلاب" },
+    { "path": "/expenses", "title": "المصروفات الشهرية" },
+    { "path": "/reports", "title": "التقارير المالية" },
+    { "path": "/users", "title": "المستخدمون والصلاحيات" },
+    { "path": "/settings", "title": "الإعدادات" },
+    { "path": "/backups", "title": "النسخ الاحتياطي" },
+    { "path": "/promotions", "title": "ترفيع الطلبة" },
+    { "path": "/certificates", "title": "الإفادات والبطاقات" }
+  ]
+}

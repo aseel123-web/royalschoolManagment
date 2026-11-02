@@ -1,0 +1,9 @@
+{
+  "name": "royalschool-backup-restore-tool",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@supabase/supabase-js": "2.118.0",
+    "pg": "8.23.1"
+  }
+}
