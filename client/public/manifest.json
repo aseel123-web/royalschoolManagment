@@ -3,24 +3,25 @@
   "dir": "ltr",
   "display": "standalone",
   "name": "royalschoolsystem",
+  "short_name": "royalschool",
+  "description": "نظام إدارة مدرسة رويال",
   "orientation": "any",
   "scope": "/",
-  "short_name": "royalschool",
   "start_url": "/",
   "theme_color": "#aba904",
+  "id": "/",
   "icons": [
     {
-      "src": "https://royalschoolsystem.onrender.com/favicon.ico",
-      "type": "image/x-icon",
-      "isSquare": false,
-      "isPng": false,
-      "isWebp": false,
-      "isJpg": false,
-      "width": 0,
-      "is512x512": false,
-      "is256x256": false,
-      "is192x192": false
+      "src": "/logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
-  ],
-  "id": "https://royalschoolsystem.onrender.com/"
+  ]
 }
