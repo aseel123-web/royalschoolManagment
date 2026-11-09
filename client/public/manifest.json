@@ -1,0 +1,27 @@
+{
+"background_color": "#0B1B3F",
+  "dir": "ltr",
+  "display": "standalone",
+  "name": "royalschoolsystem",
+  "short_name": "royalschool",
+  "description": "نظام إدارة المدرسة الملكية",
+  "orientation": "any",
+  "scope": "/",
+  "start_url": "/",
+  "theme_color": "#0B1B3F",
+  "id": "/",
+  "icons": [
+    {
+      "src": "/logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
