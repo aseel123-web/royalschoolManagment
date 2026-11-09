@@ -14,17 +14,22 @@ export const EXPENSE_CATEGORIES = [
   { id: "net", name: "الإنترنت والاتصالات", icon: "wifi" },
 ] as const;
 export type Exemption = "" | "part" | "full";
+export const STANDARD_STUDENT_FEE = 100;
+export const PARTIAL_25_STUDENT_EXEMPTION = 25;
+export const PARTIAL_50_STUDENT_EXEMPTION = 50;
+export const PARTIAL_STUDENT_EXEMPTION = PARTIAL_50_STUDENT_EXEMPTION;
 export type StudentFinance = { due: number; paid: number; exm?: Exemption; exa?: number; voided?: boolean };
 export function isConcreteMonth(month: number): boolean {
   return Number.isInteger(month) && month >= 1 && month <= 12;
 }
 export function studentBalance(row: StudentFinance) {
   const exemption = row.exm === "part" && Number.isFinite(row.exa) && (row.exa ?? 0) > 0 && (row.exa ?? 0) < row.due ? row.exa! : 0;
-  const dueAfterExemption = row.exm === "full" ? 0 : Math.max(row.due - exemption, 0);
+  const exemptionAmount = row.exm === "full" ? Math.max(row.due, 0) : exemption;
+  const dueAfterExemption = Math.max(row.due - exemptionAmount, 0);
   const paid = row.paid ?? 0;
   const remaining = Math.max(dueAfterExemption - paid, 0);
   const status = row.exm === "full" ? "معفى بالكامل" : remaining <= 0 ? "مسدد بالكامل" : paid > 0 ? "مسدد جزئيًا" : "غير مسدد";
-  return { dueAfterExemption, paid, remaining, status };
+  return { exemptionAmount, dueAfterExemption, paid, remaining, status };
 }
 export function expenseTotals(rows: Array<{ due: number; pays?: Array<{ a: number }>; voided?: boolean }>) {
   const initial: { due: number; paid: number; remaining: number } = { due: 0, paid: 0, remaining: 0 };

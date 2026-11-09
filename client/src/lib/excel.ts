@@ -1,4 +1,5 @@
 import type { CellValue } from "exceljs";
+import { PARTIAL_25_STUDENT_EXEMPTION, PARTIAL_50_STUDENT_EXEMPTION, STANDARD_STUDENT_FEE } from "./finance";
 
 export type ImportedFinanceRow = { name: string; nid: string; phone: string; due: number; paid: number; remaining: number; exm: "" | "part" | "full"; exa: number; note: string; sourceRow: number };
 export type PreviewRow = { data: ImportedFinanceRow | null; sourceRow: number; error: string };
@@ -52,19 +53,30 @@ export async function parseFinanceWorkbook(file: File): Promise<PreviewRow[]> {
     const due = numeric(value("due"));
     const paid = numeric(value("paid"));
     const remaining = numeric(value("remaining"));
-    const exemption = value("exempt").trim().toLowerCase();
-    const isExempt = ["نعم", "yes", "معفى"].includes(exemption);
+    const exemption = value("exempt").trim().toLowerCase().replace(/[()]/g, "").replace(/\s+/g, " ");
+    const exemptionType = ["لا", "no", "غير معفى"].includes(exemption)
+      ? "" as const
+      : ["إعفاء جزئي 25%", "اعفاء جزئي 25%", "جزئي 25%", "25%"].includes(exemption)
+        ? "part" as const
+        : ["إعفاء جزئي 50%", "اعفاء جزئي 50%", "جزئي 50%", "50%", "part"].includes(exemption)
+          ? "part" as const
+          : ["نعم", "yes", "معفى", "معفى بالكامل", "إعفاء كامل", "إعفاء كامل 100%", "full"].includes(exemption)
+            ? "full" as const
+            : null;
+    const exemptionAmount = exemptionType === "full" ? due
+      : exemptionType === "part" && ["إعفاء جزئي 25%", "اعفاء جزئي 25%", "جزئي 25%", "25%"].includes(exemption) ? PARTIAL_25_STUDENT_EXEMPTION
+      : exemptionType === "part" ? PARTIAL_50_STUDENT_EXEMPTION : 0;
     const note = column("note") < 0 ? "" : value("note");
     let error = "";
     if (!name || !nid) error = "اسم الطالب ورقم الهوية مطلوبان.";
     else if (seen.has(nid)) error = "رقم الهوية مكرر داخل الملف.";
+    else if (exemptionType === null) error = "اختر: غير معفى، إعفاء جزئي 25% أو 50%، أو إعفاء كامل 100%.";
     else if ([due, paid, remaining].some(Number.isNaN) || [due, paid, remaining].some(amount => amount < 0)) error = "المبالغ يجب أن تكون أرقامًا غير سالبة.";
-    else if (Math.abs((isExempt ? 0 : due - paid) - remaining) > 0.01) error = "المتبقي لا يطابق المستحق ناقص المدفوع والإعفاء.";
-    else if (!["نعم", "لا", "yes", "no", "معفى", "غير معفى"].includes(exemption)) error = "قيمة الإعفاء يجب أن تكون نعم أو لا.";
-    else if (paid > due) error = "المدفوع أكبر من المستحق.";
-    else if (isExempt && paid > 0) error = "المعفى بالكامل لا يسجل له مبلغ مدفوع.";
+    else if (due !== STANDARD_STUDENT_FEE) error = `الرسوم الأساسية الثابتة لكل سجل جديد هي ${STANDARD_STUDENT_FEE}.`;
+    else if (Math.abs((due - exemptionAmount - paid) - remaining) > 0.01) error = "المتبقي لا يطابق الرسوم بعد الإعفاء ناقص الدفعات.";
+    else if (paid > due - exemptionAmount) error = "المدفوع أكبر من المستحق بعد الإعفاء.";
     if (nid) seen.add(nid);
-    const data = error ? null : { name, nid, phone, due, paid, remaining, exm: isExempt ? "full" as const : "" as const, exa: 0, note, sourceRow: rowNum };
+    const data = error ? null : { name, nid, phone, due, paid, remaining, exm: exemptionType!, exa: exemptionType === "part" ? exemptionAmount : 0, note, sourceRow: rowNum };
     result.push({ data, sourceRow: rowNum, error });
   }
   return result;

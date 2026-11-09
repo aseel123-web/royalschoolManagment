@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import ExcelJS from "exceljs";
-import { expenseTotals, isConcreteMonth, studentBalance } from "./finance";
+import { expenseTotals, isConcreteMonth, PARTIAL_25_STUDENT_EXEMPTION, PARTIAL_50_STUDENT_EXEMPTION, STANDARD_STUDENT_FEE, studentBalance } from "./finance";
 import { parseFinanceWorkbook } from "./excel";
 
 const headers = ["اسم الطالب", "رقم الهوية", "رقم جوال ولي الأمر", "المبلغ المستحق", "المبلغ المدفوع", "المبلغ المتبقي", "الإعفاء (نعم/لا)", "ملاحظات"];
@@ -16,8 +16,11 @@ async function workbookFile(rows: unknown[][]) {
 describe("financial calculations", () => {
   it("keeps exemptions separate from collected payments", () => {
     expect(studentBalance({ due: 100, paid: 40 })).toMatchObject({ dueAfterExemption: 100, paid: 40, remaining: 60, status: "مسدد جزئيًا" });
-    expect(studentBalance({ due: 100, paid: 0, exm: "full" })).toMatchObject({ dueAfterExemption: 0, paid: 0, remaining: 0, status: "معفى بالكامل" });
-    expect(studentBalance({ due: 100, paid: 25, exm: "part", exa: 25 })).toMatchObject({ dueAfterExemption: 75, paid: 25, remaining: 50 });
+    expect(studentBalance({ due: STANDARD_STUDENT_FEE, paid: 0 })).toMatchObject({ exemptionAmount: 0, dueAfterExemption: 100, remaining: 100 });
+    expect(studentBalance({ due: STANDARD_STUDENT_FEE, paid: 0, exm: "part", exa: PARTIAL_25_STUDENT_EXEMPTION })).toMatchObject({ exemptionAmount: 25, dueAfterExemption: 75, remaining: 75 });
+    expect(studentBalance({ due: STANDARD_STUDENT_FEE, paid: 0, exm: "part", exa: PARTIAL_50_STUDENT_EXEMPTION })).toMatchObject({ exemptionAmount: 50, dueAfterExemption: 50, remaining: 50 });
+    expect(studentBalance({ due: STANDARD_STUDENT_FEE, paid: 0, exm: "full" })).toMatchObject({ exemptionAmount: 100, dueAfterExemption: 0, paid: 0, remaining: 0, status: "معفى بالكامل" });
+    expect(studentBalance({ due: 100, paid: 25, exm: "part", exa: 50 })).toMatchObject({ dueAfterExemption: 50, paid: 25, remaining: 25 });
     expect(studentBalance({ due: 100, paid: 0, exm: "", exa: 100 })).toMatchObject({ dueAfterExemption: 100, remaining: 100, status: "غير مسدد" });
   });
   it("allows only one explicit month as a new-record destination", () => {
@@ -46,6 +49,23 @@ describe("Excel finance import", () => {
     expect(rows[0].data?.nid).toBe("00123");
     expect(rows[1].data?.exm).toBe("full");
     expect(rows.slice(2).every(row => row.data === null && Boolean(row.error))).toBe(true);
+  });
+  it("accepts only the fixed 100/25/50/100 exemption schedule for new records", async () => {
+    const file = await workbookFile([
+      ["غير معفى", "00501", "0790000000", 100, 20, 80, "لا", ""],
+      ["إعفاء جزئي 25", "00502", "0790000001", 100, 10, 65, "إعفاء جزئي (25%)", ""],
+      ["إعفاء جزئي 50", "00506", "0790000005", 100, 10, 40, "إعفاء جزئي (50%)", ""],
+      ["إعفاء كامل", "00503", "0790000002", 100, 0, 0, "إعفاء كامل (100%)", ""],
+      ["رسوم غير ثابتة", "00504", "0790000003", 120, 0, 120, "لا", ""],
+      ["نسبة جزئية غير ثابتة", "00505", "0790000004", 100, 10, 60, "إعفاء جزئي 40%", ""],
+    ]);
+    const rows = await parseFinanceWorkbook(file);
+    expect(rows[0].data).toMatchObject({ due: 100, exm: "", exa: 0, remaining: 80 });
+    expect(rows[1].data).toMatchObject({ due: 100, exm: "part", exa: 25, remaining: 65 });
+    expect(rows[2].data).toMatchObject({ due: 100, exm: "part", exa: 50, remaining: 40 });
+    expect(rows[3].data).toMatchObject({ due: 100, exm: "full", exa: 0, remaining: 0 });
+    expect(rows[4].data).toBeNull();
+    expect(rows[5].data).toBeNull();
   });
   it("rejects a workbook missing a required column", async () => {
     const workbook = new ExcelJS.Workbook();
